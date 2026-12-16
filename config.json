@@ -1,0 +1,7 @@
+{
+  "assessoria": "Ponte Atlântica Assessoria Migratória",
+  "modelo": "claude-opus-5-5",
+  "esforco": "low",
+  "espera_mensagens_segundos": 4,
+  "porta": 9530
+}

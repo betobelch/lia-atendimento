@@ -1,0 +1,64 @@
+[
+  {
+    "id": "mariana",
+    "nome": "Mariana Souza",
+    "canal": "whatsapp",
+    "contato": "WhatsApp (11) 9xxxx-0101",
+    "memoria": [
+      "Primeira conversa há 12 dias, pelo WhatsApp.",
+      "Aposentada, 61 anos, mora em Belo Horizonte com o marido, Jorge (64, também aposentado).",
+      "Interesse no visto D7. Os dois querem ir juntos.",
+      "Recebeu a lista geral de documentos e disse que estava providenciando a certidão de antecedentes criminais.",
+      "Prefere conversar de manhã."
+    ],
+    "conversa_inicial": []
+  },
+  {
+    "id": "rafael",
+    "nome": "Rafael Lima",
+    "canal": "instagram",
+    "contato": "Instagram @rafa.lima.dev",
+    "memoria": [],
+    "conversa_inicial": []
+  },
+  {
+    "id": "juliana",
+    "nome": "Juliana Prado",
+    "canal": "whatsapp",
+    "contato": "WhatsApp (41) 9xxxx-0303",
+    "memoria": [
+      "Primeira conversa há 3 semanas.",
+      "Desenvolvedora de software, trabalha remoto para uma empresa dos Estados Unidos. Interesse no visto D8.",
+      "Casada com Pedro (designer) e tem dois filhos, de 6 e 9 anos.",
+      "Querem se mudar para o Porto antes do início do ano letivo.",
+      "Perguntou sobre escola pública para os filhos; foi explicado que a assessoria orienta a matrícula no Apoio na chegada.",
+      "Ainda não agendou o diagnóstico."
+    ],
+    "conversa_inicial": []
+  },
+  {
+    "id": "carlos",
+    "nome": "Carlos Mendes",
+    "canal": "whatsapp",
+    "contato": "WhatsApp (21) 9xxxx-0404",
+    "memoria": [
+      "Primeira conversa há 2 meses, antes de contratar outra empresa.",
+      "Fez o pedido de visto D7 sozinho no começo do ano.",
+      "Disse que estava ansioso esperando a resposta do consulado."
+    ],
+    "conversa_inicial": []
+  },
+  {
+    "id": "ana",
+    "nome": "Ana Beatriz Rocha",
+    "canal": "instagram",
+    "contato": "Instagram @anabia.rocha",
+    "memoria": [
+      "Primeira conversa há 5 dias, pelo Instagram.",
+      "Tem 24 anos, formada em Psicologia, de Recife.",
+      "Foi aceita em um mestrado em Coimbra; interesse no visto D4.",
+      "Perguntou o preço do diagnóstico e disse que ia pensar."
+    ],
+    "conversa_inicial": []
+  }
+]

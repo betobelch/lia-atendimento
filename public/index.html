@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lia · painel de atendimento (demonstração)</title>
+  <link rel="icon" href="icone.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca">
+      <span class="logo" aria-hidden="true">L</span>
+      <div>
+        <p class="marca-nome">Lia <span class="marca-sub">assistente virtual</span></p>
+        <p class="assessoria" id="assessoria">Assessoria</p>
+      </div>
+    </div>
+    <div class="topo-info">
+      <span class="selo selo-demo">Demonstração · clientes fictícios</span>
+      <span class="selo" id="selo-ia">…</span>
+      <button type="button" class="botao botao-leve" id="reiniciar">Reiniciar demonstração</button>
+    </div>
+  </header>
+
+  <main class="painel">
+    <nav class="lista" aria-label="Conversas">
+      <h2 class="titulo-coluna">Conversas</h2>
+      <ul id="conversas"></ul>
+    </nav>
+
+    <section class="chat" aria-labelledby="chat-nome">
+      <header class="chat-topo">
+        <span class="avatar" id="chat-avatar" aria-hidden="true"></span>
+        <div class="chat-quem">
+          <h2 id="chat-nome">—</h2>
+          <p class="chat-canal" id="chat-canal"></p>
+        </div>
+        <span class="status" id="chat-status"></span>
+        <button type="button" class="botao botao-leve so-celular" id="ver-painel" aria-controls="lateral" aria-expanded="false">Memória</button>
+      </header>
+
+      <ol class="mensagens" id="mensagens" aria-live="polite" aria-relevant="additions"></ol>
+
+      <footer class="compositor">
+        <p class="aviso-espera" id="aviso-espera" aria-live="polite"></p>
+        <form class="escrever" id="form-cliente">
+          <label for="texto-cliente">Escrever como <strong>cliente</strong> <span class="dica">(simulação do WhatsApp/Instagram)</span></label>
+          <div class="linha">
+            <textarea id="texto-cliente" rows="2" maxlength="2000" placeholder="Ex.: oi, quero ir morar em Portugal com minha família"></textarea>
+            <button type="submit" class="botao">Enviar</button>
+          </div>
+        </form>
+        <form class="escrever escrever-consultor" id="form-consultor" hidden>
+          <label for="texto-consultor">Responder como <strong>consultor</strong></label>
+          <div class="linha">
+            <textarea id="texto-consultor" rows="2" maxlength="2000" placeholder="A Lia não responde enquanto você estiver na conversa"></textarea>
+            <button type="submit" class="botao botao-consultor">Enviar</button>
+          </div>
+        </form>
+      </footer>
+    </section>
+
+    <aside class="lateral" id="lateral" aria-label="Detalhes do atendimento">
+      <section class="cartao">
+        <h3>Atendimento</h3>
+        <p class="explica" id="explica-status"></p>
+        <p class="motivo" id="motivo" hidden></p>
+        <div class="acoes">
+          <button type="button" class="botao botao-consultor" id="assumir">Assumir conversa</button>
+          <button type="button" class="botao" id="devolver" hidden>Devolver para a Lia</button>
+          <button type="button" class="botao botao-leve" id="tentar" hidden>Tentar de novo</button>
+        </div>
+      </section>
+      <section class="cartao">
+        <h3>Memória da Lia <span class="dica">(conversas anteriores)</span></h3>
+        <ul class="memoria" id="memoria"></ul>
+      </section>
+      <section class="cartao">
+        <h3>Aprendido nesta conversa</h3>
+        <ul class="memoria" id="aprendido"></ul>
+        <button type="button" class="botao botao-leve" id="nova">Encerrar e começar nova conversa</button>
+        <p class="dica">O que a Lia aprendeu passa para a memória do cliente.</p>
+      </section>
+      <p class="uso" id="uso"></p>
+    </aside>
+  </main>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
