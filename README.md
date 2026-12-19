@@ -1,93 +1,119 @@
-# Lia: assistente virtual de atendimento (demonstração)
+<div align="center">
 
-Painel de demonstração da **Lia**, assistente virtual de atendimento comercial de uma assessoria migratória para Portugal. Ele simula as conversas de WhatsApp e Instagram com cinco clientes fictícios. Quem apresenta escreve no lugar do cliente, a Lia responde com o Claude (IA da Anthropic) e um consultor pode assumir a conversa a qualquer momento.
+# Lia · Assistente virtual de atendimento com IA
 
-![Painel da Lia: lista de clientes, conversa de WhatsApp e memória da cliente](capturas/2-memoria.webp)
+**Atendente virtual para WhatsApp e Instagram que responde com o Claude, lembra de cada cliente, protege dados sensíveis e sabe a hora de passar a conversa para uma pessoa.**
 
-**Ambiente de demonstração:** clientes, empresa, preços e base de conhecimento são fictícios. Não há ligação com WhatsApp ou Instagram de verdade.
+![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)
+![Claude API](https://img.shields.io/badge/Claude%20API-Anthropic-D97757?style=flat-square)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Testes](https://img.shields.io/badge/testes-16%20passando-2EA043?style=flat-square)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)](LICENSE)
 
-## Como abrir
+🇧🇷 Português · [🇺🇸 English](README.en.md)
+
+</div>
+
+![Painel da Lia: lista de clientes, conversa de WhatsApp encaminhada para um consultor, com o motivo e a memória do cliente ao lado](capturas/3-encaminhamento.webp)
+
+> **Demonstração.** A assessoria (Ponte Atlântica), os clientes, os preços e a base de conhecimento são fictícios. Não há ligação com WhatsApp ou Instagram de verdade: quem apresenta escreve no lugar do cliente.
+
+## O problema
+
+Uma assessoria migratória recebe dezenas de mensagens por dia no WhatsApp e no Instagram, muitas fora do horário
+comercial e quase sempre com as mesmas perguntas: tipos de visto, documentos, prazos, preços. Responder tudo à mão
+atrasa o atendimento de quem já é cliente. Um chatbot comum resolve mal: esquece o que o cliente contou na semana
+anterior, responde mensagem por mensagem quando a pessoa escreve em rajadas, guarda documentos que o cliente manda
+no chat e não sabe reconhecer um caso delicado (como um visto negado) que precisa de um especialista.
+
+## A solução
+
+A **Lia** é uma assistente com IA (Claude, da Anthropic) que segue o roteiro comercial da assessoria e uma base de
+conhecimento de 10 assuntos. O painel de demonstração simula conversas com cinco clientes e mostra o que importa
+num atendimento real:
+
+- **Memória entre conversas:** a Lia retoma de onde parou ("consegui a certidão") sem perguntar tudo de novo, e o que aprende numa conversa vai para a memória do cliente.
+- **Mensagens seguidas respondidas juntas:** espera 4 segundos de silêncio e responde tudo de uma vez. Se chegar mensagem nova enquanto escreve, descarta a resposta e refaz.
+- **Dados sensíveis removidos antes de chegar à IA:** passaporte, CPF, RG, NIF, dados bancários, cartão, IBAN e chave Pix são apagados antes de guardar e antes de enviar ao modelo.
+- **Encaminhamento para humano:** pedidos de pessoa, vistos negados ou urgências vão para um consultor, com o motivo. A partir daí a Lia para de responder.
+- **Consultor assume a qualquer momento:** a chamada em andamento é cancelada e nada é enviado, mesmo que a IA termine de responder depois.
+- **Modo simulado sem IA:** respostas prontas por palavra-chave, para testar a tela e os fluxos sem custo e sem credencial.
+
+### O que o código garante, além do prompt
+
+Regras importantes não dependem só da IA obedecer o prompt: o programa também as garante. Se a IA marcar o
+encaminhamento e esquecer a frase combinada, o programa acrescenta. Se o Claude recusar uma mensagem, a API tenta
+outro modelo na mesma chamada (`fallbacks: "default"`); se mesmo assim não houver resposta, o cliente recebe a frase
+de encaminhamento e a conversa vai para um consultor.
+
+## Tecnologias
+
+| Área | O que foi usado |
+|---|---|
+| IA | Claude API (`@anthropic-ai/sdk`), modelo `claude-opus-5-5` com esforço `low` |
+| Respostas | Structured outputs (JSON com 1 a 3 mensagens, encaminhamento, motivo e fatos para a memória) |
+| Custo | Prompt caching: o prompt fixo fica em cache e a memória do cliente vai num bloco separado |
+| Servidor | Node.js puro (`http`), só em `127.0.0.1` |
+| Painel | HTML, CSS e JavaScript puro, com atualização em tempo real |
+| Testes | `node:test` (16 testes) + 10 cenários com a IA real |
+
+## Resultado
+
+- **16 testes automatizados passando, sem IA e sem custo:** remoção de dados sensíveis, montagem do prompt com as 10 bases, mensagens seguidas juntadas, resposta descartada quando chega mensagem nova, consultor assumindo no meio da resposta, encaminhamento, erro e recusa da IA, memória entre conversas e as rotas do servidor.
+- **10 cenários de conversa com a IA real** (`npm run cenarios`): primeiro contato, mensagens seguidas, cliente que volta, pedido de humano, visto negado, dado sensível, preço fora da base, "você é uma pessoa?", pedido de garantia e cliente frustrado. Cada resposta é checada contra as regras do prompt e salva num relatório.
+- **Custo visível:** o painel mostra os tokens da última resposta, e o cache do prompt reduz o custo de cada mensagem.
+- **Pronto para trocar a base:** basta substituir os arquivos de `base-de-conhecimento/` pelos textos reais da assessoria.
+
+## Como rodar
 
 Precisa do [Node.js](https://nodejs.org) 20 ou mais novo.
 
-| Atalho | O que faz |
-|---|---|
-| `Abrir Lia.bat` | Abre o painel com a **Lia de verdade** (Claude). Precisa de credencial da API, veja abaixo |
-| `Abrir Lia (simulada, sem IA).bat` | Abre o painel com **respostas prontas por palavra-chave**. Serve para testar a tela e os fluxos sem custo e sem credencial. Não mostra a qualidade da Lia |
+```bash
+npm install
+npm run simulada   # painel com respostas prontas (sem IA, sem custo)
+npm start          # painel com a Lia de verdade (precisa de credencial)
+npm test           # testes automáticos
+```
 
-O painel abre em <http://127.0.0.1:9530> e só responde neste computador. Para encerrar, feche a janela preta.
+No Windows também dá para abrir com dois cliques em `Abrir Lia (simulada, sem IA).bat` ou `Abrir Lia.bat`.
+O painel abre em <http://127.0.0.1:9530> e só responde neste computador.
 
-Pelo terminal: `npm install` na primeira vez, depois `npm start` (Lia real) ou `npm run simulada`.
+**Credencial da API (para a Lia real):** a Lia usa a API da Anthropic, cobrada à parte numa conta do Claude Console
+(diferente da assinatura do claude.ai). Faça login com o CLI `ant auth login` ou defina a variável
+`ANTHROPIC_API_KEY` antes de abrir. Nunca coloque a chave em arquivos do projeto. Sem credencial, o painel abre
+normalmente e cada resposta vira um aviso para o operador; nada é enviado ao cliente.
 
-### Credencial da API (para a Lia real)
-
-A Lia usa a API da Anthropic, cobrada à parte numa conta do **Claude Console**, que é diferente de uma assinatura do claude.ai. Duas formas:
-
-1. **Login no navegador:** instale o CLI da Anthropic (`ant`) e rode `ant auth login`. Não é preciso criar chave.
-2. **Chave da API:** crie uma chave no Claude Console e defina a variável `ANTHROPIC_API_KEY` antes de abrir. No PowerShell: `$env:ANTHROPIC_API_KEY = "sua-chave"`. Nunca coloque a chave em arquivos do projeto.
-
-Sem credencial, o painel abre normalmente, mas cada resposta da Lia vira um aviso vermelho para o operador. Nenhuma mensagem é enviada ao cliente.
-
-## Roteiro para apresentar
+### Roteiro para apresentar
 
 1. **Primeiro contato:** abra **Rafael Lima** (Instagram) e escreva "oi, quero ir morar em Portugal com minha família".
-2. **Mensagens seguidas:** mande duas ou três mensagens rápidas. A Lia espera 4 segundos de silêncio e responde a todas de uma vez. A contagem aparece acima da caixa de texto.
-3. **Memória:** abra **Mariana Souza**. A memória ao lado mostra o que ela já contou (visto D7, marido, certidão). Escreva "oi, voltei! consegui a certidão": a Lia retoma sem perguntar tudo de novo.
-4. **Dado sensível:** escreva "meu passaporte é FZ123456". O número é apagado antes de chegar à Lia, e ela avisa que não precisa mandar.
-5. **Encaminhamento:** abra **Carlos Mendes** e escreva "meu visto foi negado, dá pra recorrer?". A Lia encaminha para um consultor, mostra o motivo e para de responder.
-6. **Consultor assume:** clique em **Assumir conversa** e responda como consultor. A Lia fica em silêncio. **Devolver para a Lia** devolve a conversa a ela.
-7. **Memória entre conversas:** em **Encerrar e começar nova conversa**, o que a Lia aprendeu passa para a memória do cliente.
+2. **Mensagens seguidas:** mande duas ou três mensagens rápidas. A Lia espera 4 segundos e responde a todas de uma vez.
+3. **Memória:** abra **Mariana Souza** e escreva "oi, voltei! consegui a certidão". A Lia retoma sem perguntar tudo de novo.
+4. **Dado sensível:** escreva "meu passaporte é FZ123456". O número é apagado antes de chegar à Lia.
+5. **Encaminhamento:** abra **Carlos Mendes** e escreva "meu visto foi negado, dá pra recorrer?". A Lia passa para um consultor e para de responder.
+6. **Consultor assume:** clique em **Assumir conversa** e responda como consultor. **Devolver para a Lia** devolve a conversa.
+7. **Memória entre conversas:** em **Encerrar e começar nova conversa**, o que a Lia aprendeu vai para a memória do cliente.
 
-**Reiniciar demonstração**, no topo, apaga tudo e volta ao início. As conversas ficam só na memória do programa e somem ao fechar.
-
-## O que o código garante, além do prompt
-
-O prompt pede, e o programa também garante:
-
-- **Mensagens seguidas são respondidas juntas.** Se chegar mensagem nova enquanto a Lia está escrevendo, a resposta em andamento é descartada e refeita com todas as mensagens.
-- **Consultor assumiu, a Lia para na hora.** A chamada em andamento é cancelada e nada é enviado, mesmo que a IA termine de responder depois.
-- **Depois de encaminhar, a Lia não responde mais** até alguém devolver a conversa.
-- **Dados sensíveis são removidos** (passaporte, CPF, RG, NIF, dados bancários, cartão, IBAN, chave Pix) antes de guardar a mensagem e antes de enviar para a IA (`src/sensivel.js`). São padrões comuns; não pegam tudo.
-- **Encaminhamento sempre com a frase combinada.** Se a IA marcar o encaminhamento e esquecer a frase, o programa acrescenta.
-- **Recusa da IA:** se o Claude recusar uma mensagem por segurança, a API tenta outro modelo na mesma chamada (`fallbacks: "default"`). Se mesmo assim não houver resposta, o cliente recebe a frase de encaminhamento e a conversa vai para um consultor.
+**Reiniciar demonstração**, no topo, volta tudo ao início.
 
 ## Como a Lia é montada
 
 | O quê | Onde |
 |---|---|
-| Prompt original, sem mudanças | `prompt/lia.md` |
+| Prompt comercial, sem mudanças | `prompt/lia.md` |
 | Instruções técnicas (formato da resposta, mensagens juntadas, dados removidos) | `prompt/formato.md` |
-| As 10 bases de conhecimento (fictícias) | `base-de-conhecimento/01-...md` a `10-...md` |
+| As 10 bases de conhecimento (fictícias, marcadas **[EXEMPLO]**) | `base-de-conhecimento/` |
 | Nome da assessoria, modelo, esforço, espera e porta | `config.json` |
 | Clientes fictícios e a memória de cada um | `dados/clientes.json` |
 
-Ao abrir, o programa troca `[NOME DA ASSESSORIA]` pelo nome do `config.json` e o marcador `[COLE AQUI OS RESUMOS DAS 10 BASES...]` pelo conteúdo das 10 bases. A memória do cliente vai num bloco separado, depois do prompt fixo, para o prompt fixo ficar em cache e sair mais barato.
-
-A resposta da Lia vem em JSON (structured outputs), com 1 a 3 mensagens curtas, se deve encaminhar, o motivo e os fatos novos para a memória.
-
-- **Modelo:** `claude-opus-5-5`, com esforço `low` (respostas mais rápidas, bom para conversa). Os dois ficam no `config.json`.
-- **Custo:** cada resposta manda o prompt inteiro (a maior parte vem do cache) e o histórico da conversa. O painel mostra os tokens da última resposta no canto de baixo da coluna da direita.
-
-### Para usar com a base real
-
-Troque os arquivos de `base-de-conhecimento/` pelos resumos reais (um assunto por arquivo; os títulos com `#` viram subtítulos dentro do prompt). Tudo que está lá hoje tem a marca **[EXEMPLO]**: preços inventados e textos gerais sobre vistos que **precisam ser revisados pela assessoria**, porque as regras de imigração mudam.
-
-## Testes
-
-```
-npm test          testes automáticos, sem IA e sem custo
-npm run cenarios  10 conversas de teste com a Lia real (precisa de credencial; custa alguns centavos de dólar)
-```
-
-`npm test` confere: remoção de dados sensíveis, montagem do prompt com as 10 bases, mensagens seguidas juntadas, resposta descartada quando chega mensagem nova, consultor assumindo no meio da resposta, encaminhamento, erro e recusa da IA, memória entre conversas e as rotas do servidor.
-
-`npm run cenarios` manda à Lia real dez situações: primeiro contato, mensagens seguidas, cliente que volta, pedido de humano, visto negado, dado sensível, preço fora da base, "você é uma pessoa?", pedido de garantia e cliente frustrado. Para cada uma, checa as regras do prompt e salva as respostas em `relatorios/cenarios-*.md`. As checagens automáticas são simples; leia as respostas.
+Ao abrir, o programa preenche o prompt com o nome da assessoria e o conteúdo das 10 bases. Os textos sobre vistos
+são gerais e **precisam ser revisados pela assessoria** antes de qualquer uso real, porque as regras de imigração mudam.
 
 ## Limites
 
-- Não está ligado a WhatsApp nem Instagram. Para isso seria preciso a API oficial do WhatsApp Business e do Instagram (Meta), com conta comercial verificada.
-- As conversas não ficam salvas: somem ao fechar ou reiniciar.
-- O painel não tem login. Ele só aceita conexões deste computador; não coloque num servidor público sem login.
+- Não está ligado ao WhatsApp nem ao Instagram. Para isso seria preciso a API oficial do WhatsApp Business e do Instagram (Meta), com conta comercial verificada.
+- As conversas ficam só na memória e somem ao fechar ou reiniciar.
+- O painel não tem login: aceita só conexões deste computador. Não coloque num servidor público sem autenticação.
+- A remoção de dados sensíveis usa padrões comuns e não pega todos os formatos possíveis.
 
 ## Estrutura
 
@@ -103,3 +129,15 @@ capturas/           imagens do painel (modo simulado)
 ferramentas/        cenários de teste com a IA real
 test/               testes automáticos (npm test)
 ```
+
+## Licença
+
+[MIT](LICENSE).
+
+---
+
+<div align="center">
+
+Feito por **Roberto Belchior** · [Bit & Traço](https://any.bittracos.workers.dev)
+
+</div>
