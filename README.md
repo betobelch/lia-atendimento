@@ -7,7 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Claude API](https://img.shields.io/badge/Claude%20API-Anthropic-D97757?style=flat-square)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Testes](https://img.shields.io/badge/testes-16%20passando-2EA043?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-31%20passando-2EA043?style=flat-square)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)](LICENSE)
 
 🇧🇷 Português · [🇺🇸 English](README.en.md)
@@ -55,11 +55,11 @@ de encaminhamento e a conversa vai para um consultor.
 | Custo | Prompt caching: o prompt fixo fica em cache e a memória do cliente vai num bloco separado |
 | Servidor | Node.js puro (`http`), só em `127.0.0.1` |
 | Painel | HTML, CSS e JavaScript puro, com atualização em tempo real |
-| Testes | `node:test` (16 testes) + 10 cenários com a IA real |
+| Testes | `node:test` (31 testes) + 10 cenários com a IA real |
 
 ## Resultado
 
-- **16 testes automatizados passando, sem IA e sem custo:** remoção de dados sensíveis, montagem do prompt com as 10 bases, mensagens seguidas juntadas, resposta descartada quando chega mensagem nova, consultor assumindo no meio da resposta, encaminhamento, erro e recusa da IA, memória entre conversas e as rotas do servidor.
+- **31 testes automatizados passando, sem IA e sem custo:** remoção de dados sensíveis, montagem do prompt com as 10 bases, mensagens seguidas juntadas, resposta descartada quando chega mensagem nova, consultor assumindo no meio da resposta, encaminhamento, erro e recusa da IA, memória entre conversas e as rotas do servidor.
 - **10 cenários de conversa com a IA real** (`npm run cenarios`): primeiro contato, mensagens seguidas, cliente que volta, pedido de humano, visto negado, dado sensível, preço fora da base, "você é uma pessoa?", pedido de garantia e cliente frustrado. Cada resposta é checada contra as regras do prompt e salva num relatório.
 - **Custo visível:** o painel mostra os tokens da última resposta, e o cache do prompt reduz o custo de cada mensagem.
 - **Pronto para trocar a base:** basta substituir os arquivos de `base-de-conhecimento/` pelos textos reais da assessoria.
@@ -94,6 +94,44 @@ normalmente e cada resposta vira um aviso para o operador; nada é enviado ao cl
 7. **Memória entre conversas:** em **Encerrar e começar nova conversa**, o que a Lia aprendeu vai para a memória do cliente.
 
 **Reiniciar demonstração**, no topo, volta tudo ao início.
+
+## Lia 2.0: agendamento pelo WhatsApp (Estúdio Exemplo)
+
+O mesmo painel também abre com um estúdio de beleza fictício, em que a Lia marca, remarca e cancela horários:
+
+```bash
+npm run estudio:simulada   # respostas prontas, sem IA e sem custo
+npm run estudio            # Lia de verdade (precisa de credencial)
+```
+
+No Windows, use os arquivos `Abrir Lia Estudio`. O painel abre em <http://127.0.0.1:9531>.
+
+
+- **Agenda simulada:** a Lia usa seis ferramentas (consultar, criar, remarcar, cancelar, buscar e transferir), e cada ação aparece na conversa.
+- **Regras garantidas no código:** só marca horário livre, só altera com 24 horas de antecedência e cada cliente só acessa os próprios agendamentos.
+- **Para trocar o negócio:** edite `estudio/config.json` (serviços, preços, horários) e `estudio/clientes.json`. O roteiro está em `prompt/lia-agendamento.md`.
+
+**Agendamento: três mensagens seguidas, consulta à agenda e horário confirmado**
+
+![Agendamento: três mensagens seguidas, consulta à agenda e horário confirmado](capturas/2.0/1-agendamento.webp)
+
+**Remarcação: a Lia encontra o horário do cliente e muda a data**
+
+![Remarcação: a Lia encontra o horário do cliente e muda a data](capturas/2.0/2-remarcacao.webp)
+
+**Prazo de 24 horas: cancelamento em cima da hora vai para a equipe**
+
+![Prazo de 24 horas: cancelamento em cima da hora vai para a equipe](capturas/2.0/3-prazo-de-cancelamento.webp)
+
+**Reclamação: a Lia chama uma pessoa e para de responder**
+
+![Reclamação: a Lia chama uma pessoa e para de responder](capturas/2.0/4-reclamacao.webp)
+
+**No celular**
+
+<img src="capturas/2.0/5-celular.webp" width="300" alt="No celular">
+
+> As imagens são do modo simulado (sem IA). A versão 2.0 com o Claude está implementada e coberta por testes com respostas falsas da API, mas ainda não foi validada com a API real.
 
 ## Como a Lia é montada
 

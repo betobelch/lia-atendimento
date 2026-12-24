@@ -15,19 +15,21 @@ const agora = () => new Date().toISOString();
 
 export class Central extends EventEmitter {
   /**
-   * @param {{ clientes: object[], lia: { responder: Function, descricao: string, simulada: boolean }, esperaMs: number, explicarErro?: (e: unknown) => string }} opcoes
+   * @param {{ clientes: object[], lia: { responder: Function, descricao: string, simulada: boolean, reiniciar?: () => void, fraseEncaminhamento?: () => string }, esperaMs: number, humano?: string, explicarErro?: (e: unknown) => string }} opcoes
    */
-  constructor({ clientes, lia, esperaMs, explicarErro = (e) => String(e?.message || e) }) {
+  constructor({ clientes, lia, esperaMs, humano = 'consultor', explicarErro = (e) => String(e?.message || e) }) {
     super();
     this.clientesOriginais = clientes;
     this.lia = lia;
     this.esperaMs = esperaMs;
+    this.humano = humano; // como a tela chama a pessoa da equipe
     this.explicarErro = explicarErro;
     this.reiniciar();
   }
 
   reiniciar() {
     for (const c of this.conversas?.values() ?? []) this.#cancelar(c);
+    this.lia.reiniciar?.();
     this.conversas = new Map();
     for (const original of this.clientesOriginais) {
       const cliente = structuredClone(original);
@@ -117,9 +119,11 @@ export class Central extends EventEmitter {
     c.controle = controle;
     this.emit('mudou', id);
 
+    // O que a Lia faz na agenda aparece na conversa na hora, mesmo que a resposta seja refeita depois.
+    const registrar = (texto) => { this.#registrar(c, 'sistema', texto, { tipo: 'agenda' }); this.emit('mudou', id); };
     let r;
     try {
-      r = await this.lia.responder({ cliente: c.cliente, historico, signal: controle.signal });
+      r = await this.lia.responder({ cliente: c.cliente, historico, signal: controle.signal, registrar });
     } catch (e) {
       if (controle.signal.aborted) return; // consultor assumiu ou chegou mensagem nova
       c.controle = null;
@@ -135,8 +139,8 @@ export class Central extends EventEmitter {
     if (r.uso) c.uso = { ...r.uso, modelo: r.modelo };
 
     if (r.recusa) {
-      this.#registrar(c, 'lia', FRASE_ENCAMINHAMENTO);
-      this.#encaminhar(c, `A IA não respondeu a esta mensagem (${r.motivo}). Precisa de um consultor.`);
+      this.#registrar(c, 'lia', this.lia.fraseEncaminhamento?.() ?? FRASE_ENCAMINHAMENTO);
+      this.#encaminhar(c, `A IA não respondeu a esta mensagem (${r.motivo}). Precisa de um ${this.humano}.`);
     } else {
       for (const texto of r.mensagens) this.#registrar(c, 'lia', texto);
       for (const fato of r.novasInformacoes) if (!c.aprendido.includes(fato)) c.aprendido.push(fato);
@@ -148,7 +152,7 @@ export class Central extends EventEmitter {
   #encaminhar(c, motivo) {
     c.modo = 'aguardando';
     c.motivo = motivo;
-    this.#registrar(c, 'sistema', `Encaminhada para um consultor. Motivo: ${motivo}`, { tipo: 'encaminhada' });
+    this.#registrar(c, 'sistema', `Encaminhada para um ${this.humano}. Motivo: ${motivo}`, { tipo: 'encaminhada' });
   }
 
   tentarDeNovo(id) {
@@ -161,7 +165,7 @@ export class Central extends EventEmitter {
     if (c.modo === 'consultor') return;
     this.#cancelar(c);
     c.modo = 'consultor';
-    this.#registrar(c, 'sistema', 'Um consultor assumiu a conversa. A Lia parou de responder.', { tipo: 'assumida' });
+    this.#registrar(c, 'sistema', `Um ${this.humano} assumiu a conversa. A Lia parou de responder.`, { tipo: 'assumida' });
     this.emit('mudou', id);
   }
 
@@ -192,7 +196,7 @@ export class Central extends EventEmitter {
     const cliente = c.cliente;
     if (c.mensagens.some((m) => m.autor === 'cliente')) {
       const data = new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
-      cliente.memoria = [...cliente.memoria, `Conversa de ${data}${c.motivo ? ` (encaminhada a um consultor: ${c.motivo})` : ''}.`, ...c.aprendido];
+      cliente.memoria = [...cliente.memoria, `Conversa de ${data}${c.motivo ? ` (encaminhada a um ${this.humano}: ${c.motivo})` : ''}.`, ...c.aprendido];
     }
     this.conversas.set(id, this.#nova(cliente));
     this.emit('mudou', id);
@@ -202,7 +206,7 @@ export class Central extends EventEmitter {
   publico() {
     return [...this.conversas.values()].map((c) => ({
       id: c.cliente.id,
-      cliente: { nome: c.cliente.nome, canal: c.cliente.canal, contato: c.cliente.contato, memoria: c.cliente.memoria },
+      cliente: { nome: c.cliente.nome, canal: c.cliente.canal, contato: c.cliente.contato, telefone: c.cliente.telefone, memoria: c.cliente.memoria },
       mensagens: c.mensagens,
       modo: c.modo,
       digitando: c.digitando,

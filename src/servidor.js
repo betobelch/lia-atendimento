@@ -1,5 +1,6 @@
 // Painel da demonstração: http://127.0.0.1:9530 (só neste computador).
-// Uso: node src/servidor.js [--simulada] [--abrir] [--porta 9530]
+// Com --estudio abre a demonstração de agendamento (Estúdio Exemplo) em http://127.0.0.1:9531.
+// Uso: node src/servidor.js [--estudio] [--simulada] [--abrir] [--porta 9530]
 import http from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, extname, normalize } from 'node:path';
@@ -9,6 +10,10 @@ import { RAIZ, lerConfig } from './prompt.js';
 import { Central } from './conversas.js';
 import { criarLiaClaude, explicarErro } from './lia.js';
 import { criarLiaSimulada } from './simulada.js';
+import { Agenda } from './agenda.js';
+import { lerEstudio, lerClientesEstudio } from './prompt-estudio.js';
+import { criarLiaEstudio } from './lia-estudio.js';
+import { criarLiaEstudioSimulada } from './simulada-estudio.js';
 
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
 const SEGURANCA = {
@@ -17,15 +22,35 @@ const SEGURANCA = {
   'Referrer-Policy': 'no-referrer',
 };
 
-export function criarServidor({ simulada = false, esperaMs, atrasoSimuladaMs } = {}) {
+/** Perfil original: assessoria migratória. */
+function perfilAssessoria({ simulada, atrasoMs }) {
   const config = lerConfig();
   const clientes = JSON.parse(readFileSync(join(RAIZ, 'dados', 'clientes.json'), 'utf8'));
-  const lia = simulada ? criarLiaSimulada({ atrasoMs: atrasoSimuladaMs }) : criarLiaClaude(config);
-  const central = new Central({ clientes, lia, esperaMs: esperaMs ?? config.espera_mensagens_segundos * 1000, explicarErro });
+  const lia = simulada ? criarLiaSimulada({ atrasoMs }) : criarLiaClaude(config);
+  return { config, clientes, lia, nome: config.assessoria, humano: 'consultor', exemplo: 'oi, quero ir morar em Portugal com minha família', agenda: null };
+}
+
+/** Perfil de agendamento: Estúdio Exemplo, com agenda simulada. */
+function perfilEstudio({ simulada, atrasoMs, relogio }) {
+  const config = lerEstudio();
+  const { modelo, esforco } = lerConfig();
+  const clientes = lerClientesEstudio();
+  const agenda = new Agenda({ config, clientes, relogio });
+  const lia = simulada ? criarLiaEstudioSimulada({ config, agenda, atrasoMs }) : criarLiaEstudio({ config, agenda, modelo, esforco });
+  return { config, clientes, lia, nome: config.nome, humano: 'atendente', exemplo: 'oi, queria marcar uma limpeza de pele, sábado tem?', agenda };
+}
+
+export function criarServidor({ estudio = false, simulada = false, esperaMs, atrasoSimuladaMs, relogio } = {}) {
+  const perfil = (estudio ? perfilEstudio : perfilAssessoria)({ simulada, atrasoMs: atrasoSimuladaMs, relogio });
+  const { config, clientes, lia, agenda } = perfil;
+  const central = new Central({ clientes, lia, humano: perfil.humano, esperaMs: esperaMs ?? config.espera_mensagens_segundos * 1000, explicarErro });
   const ouvintes = new Set();
 
   const estado = () => JSON.stringify({
-    assessoria: config.assessoria,
+    assessoria: perfil.nome,
+    humano: perfil.humano,
+    exemplo: perfil.exemplo,
+    agenda: agenda && agenda.publico(),
     ia: lia.descricao,
     simulada: lia.simulada,
     esperaSegundos: central.esperaMs / 1000,
@@ -103,14 +128,14 @@ export function criarServidor({ simulada = false, esperaMs, atrasoSimuladaMs } =
     }
   });
 
-  return { servidor, central, config, lia };
+  return { servidor, central, config, lia, agenda };
 }
 
 // Execução direta: node src/servidor.js
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const simulada = args.includes('--simulada');
-  const { servidor, config, lia } = criarServidor({ simulada });
+  const { servidor, config, lia } = criarServidor({ simulada, estudio: args.includes('--estudio') });
   const iPorta = args.indexOf('--porta');
   const porta = iPorta >= 0 ? Number(args[iPorta + 1]) : config.porta;
   servidor.listen(porta, '127.0.0.1', () => {
@@ -118,7 +143,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     console.log(`Lia (${lia.descricao}) pronta em ${endereco}`);
     if (!simulada && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
       console.log('Aviso: ANTHROPIC_API_KEY não está definida. Se você não fez `ant auth login`, a Lia vai mostrar erro ao responder.');
-      console.log('Para testar sem IA, use: npm run simulada');
+      console.log('Para testar sem IA, acrescente --simulada ao comando.');
     }
     console.log('Para encerrar, feche esta janela ou aperte Ctrl+C.');
     if (args.includes('--abrir')) {

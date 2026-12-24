@@ -1,12 +1,14 @@
 {
   "name": "lia-atendimento",
-  "version": "0.1.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Demonstração da Lia, assistente virtual de atendimento comercial de uma assessoria migratória para Portugal (dados fictícios)",
   "type": "module",
   "scripts": {
     "start": "node src/servidor.js --abrir",
     "simulada": "node src/servidor.js --simulada --abrir",
+    "estudio": "node src/servidor.js --estudio --abrir",
+    "estudio:simulada": "node src/servidor.js --estudio --simulada --abrir",
     "test": "node --test",
     "cenarios": "node ferramentas/cenarios.js"
   },

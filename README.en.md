@@ -7,7 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Claude API](https://img.shields.io/badge/Claude%20API-Anthropic-D97757?style=flat-square)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Tests](https://img.shields.io/badge/tests-16%20passing-2EA043?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-31%20passing-2EA043?style=flat-square)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
 
 [🇧🇷 Português](README.md) · 🇺🇸 English
@@ -54,11 +54,11 @@ and the conversation goes to a consultant.
 | Cost | Prompt caching: the fixed prompt is cached and the client memory goes in a separate block |
 | Server | Plain Node.js (`http`), bound to `127.0.0.1` only |
 | Dashboard | HTML, CSS and vanilla JavaScript with live updates |
-| Tests | `node:test` (16 tests) + 10 scenarios against the real AI |
+| Tests | `node:test` (31 tests) + 10 scenarios against the real AI |
 
 ## Results
 
-- **16 automated tests passing, without AI and at no cost:** sensitive-data removal, prompt assembly with the 10 knowledge bases, merging bursts of messages, discarding a reply when a new message arrives, a consultant taking over mid-reply, handoff, AI errors and refusals, memory across conversations and the server routes.
+- **31 automated tests passing, without AI and at no cost:** sensitive-data removal, prompt assembly with the 10 knowledge bases, merging bursts of messages, discarding a reply when a new message arrives, a consultant taking over mid-reply, handoff, AI errors and refusals, memory across conversations and the server routes.
 - **10 conversation scenarios against the real AI** (`npm run cenarios`): first contact, bursts of messages, returning client, request for a human, denied visa, sensitive data, price not in the knowledge base, "are you a person?", request for a guarantee and frustrated client. Each reply is checked against the prompt rules and saved to a report.
 - **Visible cost:** the dashboard shows the tokens of the last reply, and prompt caching lowers the cost of each message.
 - **Ready for real content:** just replace the files in `base-de-conhecimento/` with the agency's real texts.
@@ -93,6 +93,44 @@ the dashboard still opens and each reply becomes a warning for the operator; not
 7. **Memory across conversations:** **Encerrar e começar nova conversa** (end and start a new conversation) moves what Lia learned into the client's memory.
 
 **Reiniciar demonstração** (restart demo), at the top, resets everything.
+
+## Lia 2.0: booking over WhatsApp (Estúdio Exemplo)
+
+The same panel also opens with a fictional beauty studio, where Lia books, reschedules and cancels appointments:
+
+```bash
+npm run estudio:simulada   # canned replies, no AI and no cost
+npm run estudio            # the real Lia (needs a credential)
+```
+
+The panel opens at <http://127.0.0.1:9531>.
+
+
+- **Simulated calendar:** Lia uses six tools (check, create, reschedule, cancel, look up and hand off), and every action shows up in the conversation.
+- **Rules enforced in code:** only free slots can be booked, changes need 24 hours' notice, and each customer can only reach their own bookings.
+- **To switch the business:** edit `estudio/config.json` and `estudio/clientes.json`. The script is in `prompt/lia-agendamento.md`.
+
+**Booking: three messages in a row, a calendar check and a confirmed slot**
+
+![Booking: three messages in a row, a calendar check and a confirmed slot](capturas/2.0/1-agendamento.webp)
+
+**Rescheduling: Lia finds the customer’s appointment and moves it**
+
+![Rescheduling: Lia finds the customer’s appointment and moves it](capturas/2.0/2-remarcacao.webp)
+
+**24-hour notice: a last-minute cancellation goes to the team**
+
+![24-hour notice: a last-minute cancellation goes to the team](capturas/2.0/3-prazo-de-cancelamento.webp)
+
+**Complaint: Lia calls a person and stops replying**
+
+![Complaint: Lia calls a person and stops replying](capturas/2.0/4-reclamacao.webp)
+
+**On a phone**
+
+<img src="capturas/2.0/5-celular.webp" width="300" alt="On a phone">
+
+> The screenshots show the simulated mode (no AI). Version 2.0 with Claude is implemented and tested against fake API responses, but has not been validated with the real API yet.
 
 ## How Lia is built
 

@@ -97,6 +97,8 @@ button, textarea { font: inherit; }
 .msg.sistema { align-self: center; max-width: 90%; padding: 6px 12px; background: rgba(255,255,255,.85); color: var(--suave); font-size: 13px; text-align: center; box-shadow: none; }
 .msg.sistema.encaminhada { background: var(--alerta-claro); color: var(--alerta); font-weight: 600; }
 .msg.sistema.assumida { background: var(--consultor-claro); color: var(--consultor); font-weight: 600; }
+.msg.sistema.agenda { background: var(--lia-claro); color: var(--lia); font-weight: 600; }
+.memoria .deste { font-weight: 700; color: var(--lia); }
 .msg.sistema.erro { background: var(--erro-claro); color: var(--erro); font-weight: 600; }
 .vazio { margin: auto; max-width: 420px; padding: 20px; text-align: center; color: var(--suave); }
 .digitando { align-self: flex-end; padding: 10px 14px; border-radius: var(--raio); background: var(--wa-lia); color: var(--lia); font-size: 13px; font-weight: 600; }

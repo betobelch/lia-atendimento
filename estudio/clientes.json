@@ -1,0 +1,11 @@
+[
+  { "id": "camila", "nome": "Camila Duarte", "canal": "whatsapp", "contato": "WhatsApp (00) 90000-0101", "telefone": "00900000101", "memoria": [] },
+  { "id": "patricia", "nome": "Patrícia Nunes", "canal": "whatsapp", "contato": "WhatsApp (00) 90000-0202", "telefone": "00900000202",
+    "memoria": ["Cliente há 8 meses. Faz limpeza de pele quase todo mês.", "Prefere sábado de manhã.", "Pele sensível: pediu para avisar a profissional."] },
+  { "id": "diego", "nome": "Diego Martins", "canal": "whatsapp", "contato": "WhatsApp (00) 90000-0303", "telefone": "00900000303",
+    "memoria": ["Cliente há 1 ano. Faz corte masculino a cada 3 semanas.", "Costuma vir no fim da tarde."],
+    "agendamento": { "servico": "Corte masculino", "dia_util": 4, "hora": "17:00" } },
+  { "id": "renata", "nome": "Renata Lopes", "canal": "whatsapp", "contato": "WhatsApp (00) 90000-0404", "telefone": "00900000404",
+    "memoria": ["Fez manicure e pedicure na semana passada, pela primeira vez no estúdio."] },
+  { "id": "tiago", "nome": "Tiago Alves", "canal": "whatsapp", "contato": "WhatsApp (00) 90000-0505", "telefone": "00900000505", "memoria": [] }
+]
