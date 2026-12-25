@@ -6,6 +6,7 @@ import { lerEstudio, lerClientesEstudio, montarPromptEstudio, montarSituacao } f
 import { criarLiaEstudio } from '../src/lia-estudio.js';
 import { criarLiaEstudioSimulada, lerData, lerHora } from '../src/simulada-estudio.js';
 import { Central } from '../src/conversas.js';
+import { Avaliacoes } from '../src/avaliacao.js';
 import { criarServidor } from '../src/servidor.js';
 
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -212,4 +213,96 @@ test('servidor: perfil do estúdio com agenda; perfil da assessoria sem agenda',
     assert.equal(e.humano, estudio ? 'atendente' : 'consultor');
     assert.equal(e.agenda?.length, estudio ? 1 : undefined);
   }
+});
+
+function comAvaliacao(extra = {}) {
+  const { agenda, relogio } = nova();
+  const lia = criarLiaEstudioSimulada({ config: extra.config ?? config, agenda, atrasoMs: 1 });
+  const central = new Central({ clientes, lia, esperaMs: 5, humano: 'atendente' });
+  const avaliacoes = new Avaliacoes({ config: extra.config ?? config, agenda, central, esperaMs: 20, relogio: () => relogio.agora });
+  const marcar = (hora) => agenda.criar({ ...pedido, hora }).agendamento.codigo;
+  const conversa = () => central.publico().find((c) => c.id === 'camila');
+  const pedidos = () => conversa().mensagens.filter((m) => m.autor === 'lia' && m.texto.includes(config.avaliacao.link)).length;
+  return { agenda, relogio, central, avaliacoes, marcar, conversa, pedidos };
+}
+
+test('avaliação: sai uma vez depois do atendimento, com nome, serviço e link', async () => {
+  const x = comAvaliacao();
+  const codigo = x.marcar('09:00');
+  x.avaliacoes.concluir('camila', codigo);
+  assert.equal(x.pedidos(), 0);
+  await esperar(80);
+  assert.equal(x.pedidos(), 1);
+  const texto = x.conversa().mensagens.at(-1).texto;
+  assert.match(texto, /Oi, Camila![^]*limpeza de pele/);
+  assert.doesNotMatch(texto, /\[/);
+  assert.equal(x.agenda.futuros(camila.telefone).length, 0);
+  assert.throws(() => x.avaliacoes.concluir('camila', codigo), { status: 400 });
+  assert.throws(() => x.avaliacoes.concluir('camila', 'EST-101'), { status: 400 }); // agendamento do Diego
+  assert.match(montarSituacao(x.central.cliente('camila'), x.agenda), /Pedido de avaliação: o sistema já enviou/);
+  assert.doesNotMatch(montarSituacao(x.central.cliente('diego'), x.agenda), /Pedido de avaliação/);
+});
+
+test('avaliação: não repete antes do intervalo, nem em conversa nova', async () => {
+  const x = comAvaliacao();
+  const [a, b, c, d] = ['09:00', '10:30', '13:30', '15:00'].map(x.marcar);
+  x.avaliacoes.concluir('camila', a);
+  x.avaliacoes.concluir('camila', b); // o primeiro ainda nem saiu
+  await esperar(80);
+  assert.equal(x.pedidos(), 1);
+  x.central.novaConversa('camila');
+  x.avaliacoes.concluir('camila', c);
+  await esperar(80);
+  assert.equal(x.pedidos(), 0);
+  x.relogio.agora = new Date(Date.parse(QUINTA) + 91 * 86_400_000);
+  x.avaliacoes.concluir('camila', d);
+  await esperar(80);
+  assert.equal(x.pedidos(), 1);
+});
+
+test('avaliação: quem faltou não recebe, e sem link o pedido fica desligado', async () => {
+  const x = comAvaliacao();
+  x.avaliacoes.faltou('camila', x.marcar('09:00'));
+  const y = comAvaliacao({ config: { ...config, avaliacao: { ...config.avaliacao, link: '' } } });
+  y.avaliacoes.concluir('camila', y.marcar('09:00'));
+  await esperar(80);
+  assert.equal(x.pedidos(), 0);
+  assert.equal(y.conversa().mensagens.filter((m) => m.autor === 'lia').length, 0);
+  assert.match(y.conversa().mensagens.at(-1).texto, /desligado/);
+});
+
+test('avaliação: espera enquanto a conversa está com a equipe, e reiniciar cancela', async () => {
+  const x = comAvaliacao();
+  x.central.assumir('camila');
+  x.avaliacoes.concluir('camila', x.marcar('09:00'));
+  await esperar(80);
+  assert.equal(x.pedidos(), 0);
+  x.central.devolver('camila');
+  await esperar(80);
+  assert.equal(x.pedidos(), 1);
+  x.avaliacoes.reiniciar();
+  x.central.reiniciar();
+  x.avaliacoes.concluir('camila', x.marcar('09:00'));
+  x.avaliacoes.reiniciar();
+  await esperar(80);
+  assert.equal(x.pedidos(), 0);
+});
+
+test('avaliação: rota do painel, e reclamação na resposta vai para a equipe', async () => {
+  const { servidor, central, agenda } = criarServidor({ estudio: true, simulada: true, esperaMs: 5, atrasoSimuladaMs: 1, esperaAvaliacaoMs: 10 });
+  await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
+  const [{ codigo }] = agenda.futuros(diego.telefone);
+  const r = await fetch(`http://127.0.0.1:${servidor.address().port}/api/conversas/diego/concluir`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo }) });
+  assert.equal(r.status, 200);
+  await esperar(60);
+  const d = () => central.publico().find((c) => c.id === 'diego');
+  assert.match(d().mensagens.at(-1).texto, /corte masculino/);
+  central.enviarCliente('diego', 'já avaliei!');
+  await esperar(60);
+  assert.match(d().mensagens.at(-1).texto, /obrigada pela avaliação/);
+  central.enviarCliente('diego', 'na verdade não gostei do corte');
+  await esperar(60);
+  assert.equal(d().modo, 'aguardando');
+  servidor.close();
+  servidor.closeAllConnections();
 });

@@ -155,6 +155,29 @@ export class Central extends EventEmitter {
     this.#registrar(c, 'sistema', `Encaminhada para um ${this.humano}. Motivo: ${motivo}`, { tipo: 'encaminhada' });
   }
 
+  cliente(id) {
+    return this.#conversa(id).cliente;
+  }
+
+  /** Aviso no painel; não vai para o cliente nem para a IA. */
+  avisar(id, texto) {
+    this.#registrar(this.#conversa(id), 'sistema', texto, { tipo: 'agenda' });
+    this.emit('mudou', id);
+  }
+
+  /** Só dá para mandar mensagem por conta própria se a conversa é da Lia e o cliente não está esperando resposta. */
+  podeInterromper(id) {
+    const c = this.#conversa(id);
+    const ultima = c.mensagens.findLast((m) => m.autor !== 'sistema');
+    return c.modo === 'lia' && !c.digitando && ultima?.autor !== 'cliente';
+  }
+
+  /** Mensagem de texto fixo, sem passar pela IA. */
+  enviarAutomatica(id, texto) {
+    this.#registrar(this.#conversa(id), 'lia', texto);
+    this.emit('mudou', id);
+  }
+
   tentarDeNovo(id) {
     const c = this.#conversa(id);
     if (c.modo === 'lia') this.responderAgora(id);

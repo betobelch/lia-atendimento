@@ -63,6 +63,10 @@ export function criarLiaEstudioSimulada({ config, agenda, atrasoMs = 900 }) {
 
       if (/falar com (uma pessoa|alguem|atendente)|\batendente\b|\bhumano\b/.test(t)) return transferir('O cliente pediu para falar com uma pessoa.');
       if (/pessim|horrivel|absurdo|reclama|insatisf|estrag|descasc|nao gostei/.test(t)) return transferir('Reclamação ou insatisfação com um atendimento.');
+      if (/\bavali(ei|ado|acao|ar)\b/.test(t) && cliente.avaliacaoPedida) {
+        return /\b(avaliei|avaliado)\b/.test(t) ? r(`Muito obrigada pela avaliação, ${nome}! Quando quiser marcar de novo, é só me chamar.`)
+          : r(`Claro! O link para avaliar é este:\n${cliente.avaliacaoPedida.link}`);
+      }
       if (/reembolso|estorno|cobranca|cobraram/.test(t)) return transferir('Questão de pagamento, reembolso ou cobrança.');
       if (/desconto|promocao/.test(t)) {
         if (e.desconto) return transferir('O cliente insistiu em desconto.');

@@ -142,7 +142,20 @@
     lista('aprendido', c.aprendido, 'Nada novo ainda.');
     if (estado.agenda) {
       lista('agenda', estado.agenda.map((a) => `${a.quando}: ${a.servico} (${a.nome.split(' ')[0]}, ${a.codigo})`), 'Nenhum agendamento futuro.');
-      estado.agenda.forEach((a, i) => $('agenda').children[i].classList.toggle('deste', a.telefone === c.cliente.telefone));
+      estado.agenda.forEach((a, i) => {
+        if (a.telefone !== c.cliente.telefone) return;
+        const li = $('agenda').children[i];
+        li.classList.add('deste');
+        const botoes = el('span', 'encerrar');
+        for (const [nome, rotulo] of [['concluir', 'Atendido'], ['faltou', 'Faltou']]) {
+          const b = el('button', 'botao botao-leve', rotulo);
+          b.type = 'button';
+          b.setAttribute('aria-label', `${rotulo}: ${a.servico}, ${a.codigo}`);
+          b.addEventListener('click', () => acao(nome, { codigo: a.codigo }));
+          botoes.append(b);
+        }
+        li.append(botoes);
+      });
     }
     $('uso').textContent = c.uso
       ? `Última resposta: ${c.uso.modelo} · ${c.uso.input_tokens + (c.uso.cache_read_input_tokens || 0) + (c.uso.cache_creation_input_tokens || 0)} tokens de entrada (${c.uso.cache_read_input_tokens || 0} do cache) · ${c.uso.output_tokens} de saída`

@@ -65,5 +65,6 @@ export function montarSituacao(cliente, agenda) {
     `Telefone desta conversa: ${cliente.telefone}. Nome no perfil do WhatsApp: ${cliente.nome}.`,
     cliente.memoria.length ? `Resumo do cliente:\n${cliente.memoria.map((m) => `- ${m}`).join('\n')}` : 'Resumo do cliente: não existe. É o primeiro contato; confirme como a pessoa quer ser chamada.',
     futuros.length ? `Agendamentos futuros deste cliente:\n${futuros.map((a) => `- ${a.codigo}: ${a.servico}, ${a.dia_da_semana}, ${a.data} às ${a.hora}`).join('\n')}` : 'Agendamentos futuros deste cliente: nenhum.',
+    ...(cliente.avaliacaoPedida ? [`Pedido de avaliação: o sistema já enviou, depois do atendimento de ${cliente.avaliacaoPedida.servico.toLowerCase()}. Link do Google: ${cliente.avaliacaoPedida.link}`] : []),
   ].join('\n');
 }

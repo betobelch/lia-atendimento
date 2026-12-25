@@ -48,6 +48,12 @@
       { "dia_util": 7, "inicio": "13:00", "minutos": 120 }
     ]
   },
+  "avaliacao": {
+    "link": "https://g.page/r/EXEMPLO/review",
+    "espera_segundos": 6,
+    "intervalo_dias": 90,
+    "mensagem": "Oi, [NOME]! Obrigada pela visita. Se puder, conte no Google como foi o seu atendimento de [SERVIÇO]:\n[LINK]\nSua opinião sincera ajuda quem ainda não conhece o estúdio. E, se quiser falar com a gente sobre o atendimento, é só responder por aqui."
+  },
   "espera_mensagens_segundos": 4,
   "porta": 9531
 }

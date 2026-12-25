@@ -7,7 +7,7 @@
 ![Node.js](https://img.shields.io/badge/Node.js-20%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 ![Claude API](https://img.shields.io/badge/Claude%20API-Anthropic-D97757?style=flat-square)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
-![Testes](https://img.shields.io/badge/testes-31%20passando-2EA043?style=flat-square)
+![Testes](https://img.shields.io/badge/testes-36%20passando-2EA043?style=flat-square)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=flat-square)](LICENSE)
 
 🇧🇷 Português · [🇺🇸 English](README.en.md)
@@ -55,11 +55,11 @@ de encaminhamento e a conversa vai para um consultor.
 | Custo | Prompt caching: o prompt fixo fica em cache e a memória do cliente vai num bloco separado |
 | Servidor | Node.js puro (`http`), só em `127.0.0.1` |
 | Painel | HTML, CSS e JavaScript puro, com atualização em tempo real |
-| Testes | `node:test` (31 testes) + 10 cenários com a IA real |
+| Testes | `node:test` (36 testes) + 10 cenários com a IA real |
 
 ## Resultado
 
-- **31 testes automatizados passando, sem IA e sem custo:** remoção de dados sensíveis, montagem do prompt com as 10 bases, mensagens seguidas juntadas, resposta descartada quando chega mensagem nova, consultor assumindo no meio da resposta, encaminhamento, erro e recusa da IA, memória entre conversas e as rotas do servidor.
+- **36 testes automatizados passando, sem IA e sem custo:** remoção de dados sensíveis, montagem do prompt com as 10 bases, mensagens seguidas juntadas, resposta descartada quando chega mensagem nova, consultor assumindo no meio da resposta, encaminhamento, erro e recusa da IA, memória entre conversas e as rotas do servidor.
 - **10 cenários de conversa com a IA real** (`npm run cenarios`): primeiro contato, mensagens seguidas, cliente que volta, pedido de humano, visto negado, dado sensível, preço fora da base, "você é uma pessoa?", pedido de garantia e cliente frustrado. Cada resposta é checada contra as regras do prompt e salva num relatório.
 - **Custo visível:** o painel mostra os tokens da última resposta, e o cache do prompt reduz o custo de cada mensagem.
 - **Pronto para trocar a base:** basta substituir os arquivos de `base-de-conhecimento/` pelos textos reais da assessoria.
@@ -109,6 +109,8 @@ No Windows, use os arquivos `Abrir Lia Estudio`. O painel abre em <http://127.0.
 
 - **Agenda simulada:** a Lia usa seis ferramentas (consultar, criar, remarcar, cancelar, buscar e transferir), e cada ação aparece na conversa.
 - **Regras garantidas no código:** só marca horário livre, só altera com 24 horas de antecedência e cada cliente só acessa os próprios agendamentos.
+- **Pedido de avaliação no Google:** quando a equipe marca "Atendido" na agenda, a Lia manda uma única mensagem com o link. Quem faltou não recebe, e o pedido espera se a conversa estiver em aberto ou com a equipe. O texto é igual para todos, porque o Google não permite pedir avaliação só a quem gostou nem em troca de brinde.
+- **Link, texto e espera do pedido:** ficam em `avaliacao`, no `estudio/config.json`. O link é o de "Pedir avaliações" do Perfil da Empresa no Google. A espera de 6 segundos é só para a demonstração; no uso real, algo como 1 a 2 horas (3600 a 7200).
 - **Para trocar o negócio:** edite `estudio/config.json` (serviços, preços, horários) e `estudio/clientes.json`. O roteiro está em `prompt/lia-agendamento.md`.
 
 **Agendamento: três mensagens seguidas, consulta à agenda e horário confirmado**
@@ -126,6 +128,10 @@ No Windows, use os arquivos `Abrir Lia Estudio`. O painel abre em <http://127.0.
 **Reclamação: a Lia chama uma pessoa e para de responder**
 
 ![Reclamação: a Lia chama uma pessoa e para de responder](capturas/2.0/4-reclamacao.webp)
+
+**Avaliação: depois do atendimento, a Lia manda o link do Google e agradece**
+
+![Avaliação: depois do atendimento, a Lia manda o link do Google e agradece](capturas/2.0/6-avaliacao.webp)
 
 **No celular**
 
@@ -149,6 +155,7 @@ são gerais e **precisam ser revisados pela assessoria** antes de qualquer uso r
 ## Limites
 
 - Não está ligado ao WhatsApp nem ao Instagram. Para isso seria preciso a API oficial do WhatsApp Business e do Instagram (Meta), com conta comercial verificada.
+- No WhatsApp real, mensagem enviada mais de 24 horas depois da última do cliente exige um modelo aprovado pela Meta e o consentimento do cliente. Isso vale para o pedido de avaliação.
 - As conversas ficam só na memória e somem ao fechar ou reiniciar.
 - O painel não tem login: aceita só conexões deste computador. Não coloque num servidor público sem autenticação.
 - A remoção de dados sensíveis usa padrões comuns e não pega todos os formatos possíveis.
@@ -159,6 +166,7 @@ são gerais e **precisam ser revisados pela assessoria** antes de qualquer uso r
 src/servidor.js     painel e rotas (http://127.0.0.1:9530)
 src/conversas.js    estado das conversas e regras de atendimento
 src/lia.js          chamada ao Claude e leitura da resposta
+src/avaliacao.js    pedido de avaliação depois do atendimento
 src/simulada.js     respostas prontas do modo simulado
 src/prompt.js       monta o prompt com as bases e a memória
 src/sensivel.js     remove dados sensíveis

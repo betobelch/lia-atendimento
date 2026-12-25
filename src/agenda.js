@@ -145,7 +145,7 @@ export class Agenda {
     if (!s) return erro('Serviço não existe na lista do estúdio.');
     if (!String(nome ?? '').trim()) return erro('Falta o nome do cliente.');
     // Se a resposta foi refeita (chegou mensagem nova), o mesmo pedido não pode virar dois agendamentos.
-    const igual = this.agendamentos.find((a) => a.telefone === telefone && a.servico === s.nome && a.data === data && a.inicio === paraMinutos(hora));
+    const igual = this.agendamentos.find((a) => !a.situacao && a.telefone === telefone && a.servico === s.nome && a.data === data && a.inicio === paraMinutos(hora));
     if (igual) return { ok: true, ja_existia: true, agendamento: this.descrever(igual) };
     const problema = this.#conferir(s.nome, data, hora);
     if (problema) return erro(problema);
@@ -156,7 +156,7 @@ export class Agenda {
   futuros(telefone) {
     const { data, minutos } = this.agora();
     return this.agendamentos
-      .filter((a) => (telefone == null || a.telefone === telefone) && absoluto(a.data, a.inicio) > absoluto(data, minutos))
+      .filter((a) => !a.situacao && (telefone == null || a.telefone === telefone) && absoluto(a.data, a.inicio) > absoluto(data, minutos))
       .sort((a, b) => absoluto(a.data, a.inicio) - absoluto(b.data, b.inicio));
   }
 
@@ -189,12 +189,24 @@ export class Agenda {
     return { ok: true, cancelado: this.descrever(a) };
   }
 
+  /**
+   * A equipe diz o que aconteceu: 'atendido' ou 'faltou'. O horário continua ocupado, mas sai da lista de abertos.
+   * Aceita horário futuro para que a demonstração não precise esperar o dia chegar.
+   */
+  encerrar(codigo, telefone, situacao) {
+    const a = this.agendamentos.find((x) => x.codigo === codigo && x.telefone === telefone && !x.situacao);
+    if (!a) return erro('Nenhum agendamento em aberto deste cliente com esse código.');
+    a.situacao = situacao;
+    return { ok: true, agendamento: this.descrever(a) };
+  }
+
   descrever(a) {
     return { codigo: a.codigo, nome: a.nome, servico: a.servico, data: a.data, dia_da_semana: diaDaSemana(a.data), hora: paraHora(a.inicio), ...(a.observacao ? { observacao: a.observacao } : {}) };
   }
 
-  /** Lista para o painel. */
+  /** Lista para o painel: tudo que está em aberto, inclusive horários que já passaram e a equipe ainda não encerrou. */
   publico() {
-    return this.futuros().map((a) => ({ ...this.descrever(a), quando: `${diaDaSemana(a.data)}, ${dataCurta(a.data)} às ${paraHora(a.inicio)}`, telefone: a.telefone }));
+    const abertos = this.agendamentos.filter((a) => !a.situacao).sort((a, b) => absoluto(a.data, a.inicio) - absoluto(b.data, b.inicio));
+    return abertos.map((a) => ({ ...this.descrever(a), quando: `${diaDaSemana(a.data)}, ${dataCurta(a.data)} às ${paraHora(a.inicio)}`, telefone: a.telefone }));
   }
 }

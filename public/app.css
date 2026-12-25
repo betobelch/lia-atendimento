@@ -99,6 +99,8 @@ button, textarea { font: inherit; }
 .msg.sistema.assumida { background: var(--consultor-claro); color: var(--consultor); font-weight: 600; }
 .msg.sistema.agenda { background: var(--lia-claro); color: var(--lia); font-weight: 600; }
 .memoria .deste { font-weight: 700; color: var(--lia); }
+.encerrar { display: flex; gap: 6px; margin: 6px 0 4px; }
+.encerrar .botao { min-height: 32px; padding: 4px 12px; font-size: 13px; }
 .msg.sistema.erro { background: var(--erro-claro); color: var(--erro); font-weight: 600; }
 .vazio { margin: auto; max-width: 420px; padding: 20px; text-align: center; color: var(--suave); }
 .digitando { align-self: flex-end; padding: 10px 14px; border-radius: var(--raio); background: var(--wa-lia); color: var(--lia); font-size: 13px; font-weight: 600; }

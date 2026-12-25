@@ -11,6 +11,7 @@ import { Central } from './conversas.js';
 import { criarLiaClaude, explicarErro } from './lia.js';
 import { criarLiaSimulada } from './simulada.js';
 import { Agenda } from './agenda.js';
+import { Avaliacoes } from './avaliacao.js';
 import { lerEstudio, lerClientesEstudio } from './prompt-estudio.js';
 import { criarLiaEstudio } from './lia-estudio.js';
 import { criarLiaEstudioSimulada } from './simulada-estudio.js';
@@ -40,10 +41,11 @@ function perfilEstudio({ simulada, atrasoMs, relogio }) {
   return { config, clientes, lia, nome: config.nome, humano: 'atendente', exemplo: 'oi, queria marcar uma limpeza de pele, sábado tem?', agenda };
 }
 
-export function criarServidor({ estudio = false, simulada = false, esperaMs, atrasoSimuladaMs, relogio } = {}) {
+export function criarServidor({ estudio = false, simulada = false, esperaMs, atrasoSimuladaMs, esperaAvaliacaoMs, relogio } = {}) {
   const perfil = (estudio ? perfilEstudio : perfilAssessoria)({ simulada, atrasoMs: atrasoSimuladaMs, relogio });
   const { config, clientes, lia, agenda } = perfil;
   const central = new Central({ clientes, lia, humano: perfil.humano, esperaMs: esperaMs ?? config.espera_mensagens_segundos * 1000, explicarErro });
+  const avaliacoes = agenda && new Avaliacoes({ config, agenda, central, esperaMs: esperaAvaliacaoMs, relogio });
   const ouvintes = new Set();
 
   const estado = () => JSON.stringify({
@@ -85,6 +87,10 @@ export function criarServidor({ estudio = false, simulada = false, esperaMs, atr
     devolver: (id) => central.devolver(id),
     nova: (id) => central.novaConversa(id),
     tentar: (id) => central.tentarDeNovo(id),
+    ...(avaliacoes && {
+      concluir: (id, corpo) => avaliacoes.concluir(id, corpo.codigo),
+      faltou: (id, corpo) => avaliacoes.faltou(id, corpo.codigo),
+    }),
   };
 
   const servidor = http.createServer(async (req, res) => {
@@ -104,6 +110,7 @@ export function criarServidor({ estudio = false, simulada = false, esperaMs, atr
       // Só aceita pedidos da própria tela (evita que outro site aberto no navegador mande ações).
       if (req.method === 'POST' && !String(req.headers['content-type']).startsWith('application/json')) return json(res, 415, { erro: 'Use JSON.' });
       if (req.method === 'POST' && url.pathname === '/api/reiniciar') {
+        avaliacoes?.reiniciar();
         central.reiniciar();
         return json(res, 200, { ok: true });
       }
